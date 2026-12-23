@@ -15,8 +15,6 @@ try:
         else:
             print("Category cannot be empty!")
             Valid_Amount = False
-    else:
-        print("Please Enter a Valid Amount")
        
 except ValueError:
     print("Please Enter a Valid Amount")
