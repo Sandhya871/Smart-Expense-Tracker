@@ -123,3 +123,5 @@ print("\n========== CATEGORY-WISE SUMMARY ==========")
 
 for category, total in category_totals.items():
     print(category, ": Rs.", total)
+
+# Done Day 2
