@@ -1,53 +1,79 @@
 
+import csv
+import os
 import datetime
 
 print("========= SMART EXPENSE TRACKER ==========")
 
+FILE_NAME = "expenses.csv"
+
+# Step 1: Create CSV file with headings if it doesn't exist
+if not os.path.exists(FILE_NAME) or os.path.getsize(FILE_NAME) == 0:
+
+    with open(FILE_NAME, "w", newline="") as file:
+        writer = csv.writer(file)
+
+        writer.writerow([
+            "Amount",
+            "Category",
+            "Description",
+            "Date"
+        ])
+
+    print("Expense file created successfully!")
+
+
+# Step 2: Load existing expenses from CSV
 expenses = []
 
-# Sample expenses
-expense1 = {
-    "Amount": 150,
-    "Category": "Food",
-    "Description": "Lunch",
-    "Date": "22-10-2026"
-}
+with open(FILE_NAME, "r", newline="") as file:
 
-expense2 = {
-    "Amount": 300,
-    "Category": "Travel",
-    "Description": "Bus fare",
-    "Date": "23-10-2026"
-}
+    reader = csv.DictReader(file)
 
-expense3 = {
-    "Amount": 500,
-    "Category": "Shopping",
-    "Description": "Clothes",
-    "Date": "24-10-2026"
-}
+    for row in reader:
 
-expenses.extend([expense1, expense2, expense3])
+        # Skip empty or repeated header rows
+        if not row["Amount"] or row["Amount"].strip() == "Amount":
+            continue
 
-# User expense validation
+        try:
+            expense = {
+                "Amount": float(row["Amount"]),
+                "Category": row["Category"],
+                "Description": row["Description"],
+                "Date": row["Date"]
+            }
+
+            expenses.append(expense)
+
+        except (ValueError, TypeError):
+            print("Skipping invalid expense record:", row)
+
+
+print("\nExisting expenses loaded:", len(expenses))
+
+
+# Step 3: Validate new expense
 Valid_Amount = False
-Valid_date = False
 Valid_Category = False
 Valid_Description = False
+Valid_date = False
 
 try:
-    Amount = float(input("Enter Amount: "))
+    Amount = float(input("\nEnter Amount: "))
 
     if Amount > 0:
         Valid_Amount = True
     else:
-        print("Please enter a valid amount.")
+        print("Please enter a valid positive amount.")
 
 except ValueError:
     print("Please enter a valid numeric amount.")
 
+
 # Category validation
 if Valid_Amount:
+
     Category = input("Enter category: ")
 
     if Category.strip():
@@ -55,8 +81,10 @@ if Valid_Amount:
     else:
         print("Category cannot be empty!")
 
+
 # Description validation
 if Valid_Category:
+
     Description = input("Enter description: ")
 
     if Description.strip():
@@ -64,8 +92,10 @@ if Valid_Category:
     else:
         print("Description cannot be empty!")
 
+
 # Date validation
 if Valid_Amount and Valid_Category and Valid_Description:
+
     Date = input("Enter date (DD-MM-YYYY): ")
 
     try:
@@ -78,7 +108,8 @@ if Valid_Amount and Valid_Category and Valid_Description:
     except ValueError:
         print("Please enter a valid date.")
 
-# Add validated expense to the list
+
+# Step 4: Save new expense to CSV
 if Valid_Amount and Valid_Category and Valid_Description and Valid_date:
 
     new_expense = {
@@ -88,15 +119,32 @@ if Valid_Amount and Valid_Category and Valid_Description and Valid_date:
         "Date": Date.strftime("%d-%m-%Y")
     }
 
-    expenses.append(new_expense)
-    print("\nExpense added successfully!")
+    with open(FILE_NAME, "a", newline="") as file:
 
-# Display all expenses
+        writer = csv.writer(file)
+
+        writer.writerow([
+            new_expense["Amount"],
+            new_expense["Category"],
+            new_expense["Description"],
+            new_expense["Date"]
+        ])
+
+    expenses.append(new_expense)
+
+    print("\nExpense added and saved successfully!")
+
+else:
+    print("\nNew expense was not saved.")
+
+
+# Step 5: Display all expenses
 print("\n========== ALL EXPENSES ==========")
 
 Total_Expenses = 0
 
 for expense in expenses:
+
     print("\nAmount: Rs.", expense["Amount"])
     print("Category:", expense["Category"])
     print("Description:", expense["Description"])
@@ -105,23 +153,27 @@ for expense in expenses:
 
     Total_Expenses += expense["Amount"]
 
+
 print("\nTotal Expenses: Rs.", Total_Expenses)
 
-# Category-wise expense summary
+
+# Step 6: Category-wise expense summary
 category_totals = {}
 
 for expense in expenses:
+
     category = expense["Category"]
     amount = expense["Amount"]
 
     if category in category_totals:
         category_totals[category] += amount
+
     else:
         category_totals[category] = amount
+
 
 print("\n========== CATEGORY-WISE SUMMARY ==========")
 
 for category, total in category_totals.items():
-    print(category, ": Rs.", total)
 
-# Done Day 2
+    print(category, ": Rs.", total)
