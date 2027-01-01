@@ -1,3 +1,4 @@
+# DAY 3
 
 import csv
 import os
