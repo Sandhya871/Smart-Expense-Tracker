@@ -178,3 +178,31 @@ print("\n========== CATEGORY-WISE SUMMARY ==========")
 for category, total in category_totals.items():
 
     print(category, ": Rs.", total)
+
+# Step 7 : Searching By Category
+
+print("\n========== SEARCH EXPENSES ==========")
+
+search_category = input("Enter the Search Category: ").strip()
+search_total = 0
+found = False
+
+for expense in expenses:
+
+    if search_category.lower() == expense["Category"].lower():
+
+        found = True  # Important: mark that a match was found
+
+        print("\nAmount:", expense["Amount"])
+        print("Category:", expense["Category"])
+        print("Description:", expense["Description"])
+        print("Date:", expense["Date"])
+
+        search_total += expense["Amount"]
+
+
+if found:
+    print("\nTotal expenses:", search_total)
+
+else:
+    print("No expenses found for this category.")
